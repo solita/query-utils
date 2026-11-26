@@ -153,6 +153,12 @@ public class JpaConstructorProcessor extends CommonMetadataProcessor<JpaConstruc
             case 42: return MetaJpaConstructor.C42.class;
             case 43: return MetaJpaConstructor.C43.class;
             case 44: return MetaJpaConstructor.C44.class;
+            case 45: return MetaJpaConstructor.C45.class;
+            case 46: return MetaJpaConstructor.C46.class;
+            case 47: return MetaJpaConstructor.C47.class;
+            case 48: return MetaJpaConstructor.C48.class;
+            case 49: return MetaJpaConstructor.C49.class;
+            case 50: return MetaJpaConstructor.C50.class;
         }
         throw new RuntimeException("Not implemented: F" + argCount);
         }
