@@ -27,12 +27,15 @@ public final class TupleResultTransformer implements TupleTransformer<Object>, R
 
     @Override
     public Object transformTuple(Object[] tuple, String[] aliases) {
-        List<String> aliasList = Arrays.asList(aliases);
         if (aliases.length == 2) {
+            List<String> aliasList = Arrays.asList(aliases);
             return Pair.of(tuple[aliasList.indexOf(a[0])], tuple[aliasList.indexOf(a[1])]);
-        } else {
-            return Tuple.of(newArray(Object.class, map(getter(aliasList, tuple), a)));
         }
+        return Tuple.of(transformArray(tuple, aliases));
+    }
+
+    Object[] transformArray(Object[] tuple, String[] aliases) {
+        return newArray(Object.class, map(getter(Arrays.asList(aliases), tuple), a));
     }
     
     static final Function<String,Object> getter(final List<String> aliasList, final Object[] tuple) {

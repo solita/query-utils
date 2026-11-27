@@ -9,9 +9,14 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,10 +29,13 @@ import fi.solita.utils.query.Money;
 import fi.solita.utils.query.Municipality;
 import fi.solita.utils.query.Page;
 import fi.solita.utils.query.QueryTestBase;
+import fi.solita.utils.query.backend.Type;
 import fi.solita.utils.query.backend.TypeProvider;
 import fi.solita.utils.query.generation.Cast;
 import fi.solita.utils.query.generation.NativeQuery;
+import fi.solita.utils.query.generation.NativeQuery.NativeQueryBig;
 import fi.solita.utils.query.generation.NativeQuery.NativeQuerySingleEntity;
+import fi.solita.utils.query.generation.NativeQuery.NativeQueryT50;
 
 public class NativeQueriesTest extends QueryTestBase {
 
@@ -188,6 +196,26 @@ public class NativeQueriesTest extends QueryTestBase {
                 .returns("kolmas", typeProvider.idType(Department.class));
         Tuple3<Department.ID, Department.ID, Department.ID> tuple3 = dao.get(q);
         assertArrayEquals(new Object[]{dep.getId(), dep.getId(), dep.getId()}, new Object[]{tuple3._1, tuple3._2, tuple3._3});
+    }
+
+    @Test
+    public void get_sql_moreThan50ReturnsArrayInDeclaredOrder() {
+        Type<Integer> integerType = typeProvider.type(Integer.class);
+        List<Pair<String, Optional<Type<?>>>> returns = new ArrayList<>();
+        Object[] expected = new Object[51];
+        for (int i = 1; i <= 50; i++) {
+            returns.add(Pair.of("c" + i, Optional.of(integerType)));
+            expected[i - 1] = i;
+        }
+        expected[50] = Optional.empty();
+        String sql = "select cast(null as integer) as c51, " + IntStream.rangeClosed(1, 50)
+                .map(i -> 51 - i)
+                .mapToObj(i -> i + " as c" + i)
+                .collect(Collectors.joining(", "));
+        NativeQueryBig query = new NativeQueryT50<>(sql, returns, Collections.emptyMap())
+                .returns("c51", Cast.optional(integerType));
+
+        assertArrayEquals(expected, dao.get(query));
     }
     
     @Test

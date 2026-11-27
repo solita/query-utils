@@ -203,21 +203,6 @@ public class NativeQueryTest {
     }
 
     // ---------------------------------------------------------------------------
-    // NativeQueryBig – more than 44 aliases
-    // ---------------------------------------------------------------------------
-
-    @Test
-    public void returns_beyondT44_createsNativeQueryBig() {
-        NativeQueryVoid base = NativeQuery.of("select 1");
-        NativeQueryT1<?> q = base.returns("c1");
-        NativeQueryPair<?, ?> q2 = q.returns("c2");
-        NativeQueryT3<?, ?, ?> q3 = q2.returns("c3");
-        // just verify chaining works and query is preserved
-        assertEquals("select 1", q3.query);
-        assertEquals(3, q3.retvals.size());
-    }
-
-    // ---------------------------------------------------------------------------
     // setParameter(String, Object)
     // ---------------------------------------------------------------------------
 

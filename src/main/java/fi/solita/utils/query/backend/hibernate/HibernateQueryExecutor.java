@@ -184,14 +184,12 @@ public class HibernateQueryExecutor implements JpaCriteriaQueryExecutor, NativeQ
             query instanceof NativeQuery.NativeQueryVoid) {
             q.setTupleTransformer(resultTransformer);
         } else {
-            final TupleResultTransformer tupleResultTransformer = new TupleResultTransformer(retvals);
-            q.setTupleTransformer(new TupleTransformer<Object>() {
-                @Override
-                public Object transformTuple(Object[] tuple, String[] aliases) {
-                    Object[] ret = (Object[]) resultTransformer.transformTuple(tuple, aliases);
-                    return tupleResultTransformer.transformTuple(ret, aliases);
-                }
-            });
+            TupleResultTransformer tupleResultTransformer = new TupleResultTransformer(retvals);
+            TupleTransformer<Object> rowTransformer = query instanceof NativeQuery.NativeQueryBig
+                    ? tupleResultTransformer::transformArray
+                    : tupleResultTransformer;
+            q.setTupleTransformer((tuple, aliases) ->
+                    rowTransformer.transformTuple((Object[]) resultTransformer.transformTuple(tuple, aliases), aliases));
         }
         return q;
     }
